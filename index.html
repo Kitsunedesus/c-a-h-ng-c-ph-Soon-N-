@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang = "vi">
+<head>
+  <meta charset = "utf-8" />
+  <meta name = "viewport" content = "width = device-width,initial-scale = 1" />
+  <title>Cửa hàng Cà Phê | Soon Nè</title>
+  <link rel = "preconnect" href = "https://fonts.gstatic.com" crossorigin>
+  <link href = "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel = "stylesheet">
+  <style>
+    :root{--bg:#faf7f4;--card:#ffffff;--accent:#6b4f3a;--muted:#7b6e66;--cta:#c68b5a}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;margin:0;background:var(--bg);color:#222}
+    header{background:linear-gradient(180deg, rgba(107,79,58,0.06), transparent);padding:24px 16px;position:sticky;top:0;backdrop-filter: blur(4px);z-index:10}
+    .nav{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#8f6b50);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    nav a{margin-left:16px;color:var(--muted);text-decoration:none;font-weight:600}
+    .hero{max-width:1100px;margin:28px auto;padding:28px 16px;display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center}
+    .hero-left h1{font-size:clamp(28px,4vw,44px);margin:0 0 12px;color:var(--accent)}
+    .hero-left p{color:var(--muted);line-height:1.5}
+    .cta-row{display:flex;gap:12px;margin-top:18px}
+    .btn{padding:12px 18px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-ghost{background:transparent;border:2px solid rgba(107,79,58,0.08);color:var(--accent)}
+    .card{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 6px 20px rgba(18,12,8,0.06)}
+    .product-card{display:flex;flex-direction:column;gap:12px}
+    .product-img{height:220px;border-radius:10px;background-size:cover;background-position:center}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1100px;margin:20px auto;padding:0 16px}
+    .price{font-weight:700;color:var(--accent)}
+    .muted{color:var(--muted);font-size:14px}
+    footer{margin-top:40px;padding:32px 16px;background:transparent}
+    .footer-inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+    .cart-btn{position:relative}
+    .badge{position:absolute;top:-8px;right:-8px;background:var(--cta);color:#fff;border-radius:999px;padding:6px 8px;font-size:12px}
+    .cart-panel{position:fixed;right:20px;top:80px;width:360px;max-height:70vh;overflow:auto;background:var(--card);box-shadow:0 10px 40px rgba(0,0,0,0.12);border-radius:12px;padding:16px;display:none;z-index:50}
+    .cart-item{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed #eee}
+    .cart-item img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+    .cart-total{display:flex;justify-content:space-between;align-items:center;padding-top:12px;font-weight:700}
+    .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:9999}
+    .modal-content{max-width:600px;padding:24px;background:white;position:relative;border-radius:12px}
+    .hidden{display:none}
+    @media (max-width:900px){.hero{grid-template-columns:1fr;padding:20px}.grid{grid-template-columns:repeat(2,1fr)} }
+    @media (max-width:600px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr;padding:12px}.brand span{display:none}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class = "nav">
+      <div class = "brand">
+        <div class = "logo" style="background:none;padding:0"><img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=200&q=60" alt="logo" style="width:48px;height:48px;border-radius:10px;object-fit:cover"></div>
+        <div>
+          <div style = "font-weight:700">Soon Nè</div>
+          <div class = "muted" style="font-size:13px">Cà phê rang xay & giao tận nơi</div>
+        </div>
+      </div>
+      <div style = "display:flex;align-items:center">
+        <nav>
+          <a href = "#products">Sản phẩm</a>
+          <a href = "#" id="link-about">Về chúng tôi</a>
+          <a href = "#" id="link-contact">Liên hệ</a>
+        </nav>
+        <button class = "btn btn-ghost cart-btn" id = "open-cart" style = "margin-left:16px">Giỏ hàng <span class = "badge" id = "cart-count">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class = "hero">
+      <div class = "hero-left">
+        <h1>Cà phê đặc sản tươi mới - giao trong ngày</h1>
+        <p>Cừa hàng cả phê Soon Nè chọn lựa những hạt cà phê chất lượng từ nguồn trồng bền vững, rang thủ công theo đơn hàng để giữ hương thơm tự nhiên. Chọn gói và đặt hàng — chúng tôi luôn đặt uy tín lên hàng đầu.</p>
+        <div class = "cta-row">
+          <button class = "btn btn-primary" id = "buy-now">Mua ngay</button>
+          <button class = "btn btn-ghost" id="sample-pack">Gói thử 3 loại</button>
+        </div>
+      </div>
+      <aside>
+        <div class = "card product-card">
+          <div class = "product-img" style = "background-image:url('https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=60')"></div>
+          <div style = "display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style = "font-weight:700">Espresso Blend</div>
+              <div class = "muted">250g - Hạt rang vừa</div>
+            </div>
+            <div class = "price">₫120,000</div>
+          </div>
+          <div style = "display:flex;gap:8px;margin-top:6px">
+            <button class = "btn btn-primary btn-add" data-name = "Espresso Blend" data-price="120000" data-img = "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=400&q=60">Thêm vào giỏ</button>
+            <button class = "btn" style = "border:1px solid #eee" onclick = "alert('Chi tiết: Hương socola, caramel. Rang: Trung bình.')">Xem</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section id = "products" class = "grid">
+      <div class = "card">
+        <div style = "display:flex;flex-direction:column">
+          <div class = "product-img" style = "background-image:url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=60')"></div>
+          <div style = "padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style = "font-weight:700">House Blend</div>
+              <div class = "muted">200g - Hạt xay</div>
+            </div>
+            <div class = "price">₫95,000</div>
+          </div>
+          <div style = "display:flex;gap:8px;margin-top:10px">
+            <button class = "btn btn-primary btn-add" data-name = "House Blend" data-price = "95000" data-img = "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=400&q=60">Thêm</button>
+            <button class = "btn" onclick = "showDetail('House Blend','Ghi chú: Hương trái cây - nhẹ nhàng')">Chi tiết</button>
+          </div>
+        </div>
+      </div>
+
+      <div class = "card">
+        <div style = "display:flex;flex-direction:column">
+          <div class = "product-img" style="background-image:url('https://plus.unsplash.com/premium_photo-1675435644687-562e8042b9db?q=80&w=449&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')"></div>
+          <div style = "padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style = "font-weight:700">Single Origin - Đắk Lắk</div>
+              <div class = "muted">250g - Hạt nguyên</div>
+            </div>
+            <div class = "price">₫160,000</div>
+          </div>
+          <div style = "display:flex;gap:8px;margin-top:10px">
+            <button class = "btn btn-primary btn-add" data-name = "Single Origin - Đắk Lắk" data-price="160000" data-img="https://plus.unsplash.com/premium_photo-1675435644687-562e8042b9db?q=80&w=449&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D">Thêm</button>
+            <button class = "btn" onclick = "showDetail('Single Origin - Đắk Lắk','Ghi chú: Hương cam, hậu chocolate')">Chi tiết</button>
+          </div>
+        </div>
+      </div>
+
+      <div class = "card">
+        <div style = "display:flex;flex-direction:column">
+          <div class = "product-img" style="background-image:url('https://plus.unsplash.com/premium_photo-1671088575920-09f2a5970574?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')"></div>
+          <div style = "padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style = "font-weight:700">Cold Brew Ready</div>
+              <div class = "muted">500ml - Thành phẩm</div>
+            </div>
+            <div class = "price">₫85,000</div>
+          </div>
+          <div style = "display:flex;gap:8px;margin-top:10px">
+            <button class = "btn btn-primary btn-add" data-name = "Cold Brew Ready" data-price = "85000" data-img = "https://plus.unsplash.com/premium_photo-1671088575920-09f2a5970574?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D">Thêm</button>
+            <button class = "btn" onclick = "showDetail('Cold Brew Ready','Sẵn sàng uống, vị nhẹ, ít chua')">Chi tiết</button>
+          </div>
+        </div>
+      </div>
+
+      <div class = "card">
+        <div style = "display:flex;flex-direction:column">
+          <div class = "product-img" style="background-image:url('https://plus.unsplash.com/premium_photo-1670333242751-0c517a2ce0d6?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')"></div>
+          <div style = "padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style = "font-weight:700">Decaf - Dịu nhẹ</div>
+              <div class = "muted">200g - Không caffein</div>
+            </div>
+            <div class = "price">₫110,000</div>
+          </div>
+          <div style = "display:flex;gap:8px;margin-top:10px">
+            <button class = "btn btn-primary btn-add" data-name="Decaf - Dịu nhẹ" data-price="110000" data-img="https://plus.unsplash.com/premium_photo-1670333242751-0c517a2ce0d6?q=80&w=387&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D">Thêm</button>
+            <button class = "btn" onclick="showDetail('Decaf - Dịu nhẹ','Dành cho muốn giảm caffein')">Chi tiết</button>
+          </div>
+        </div>
+      </div>
+
+      <div class = "card">
+        <div style = "display:flex;flex-direction:column">
+          <div class = "product-img" style="background-image:url('https://images.unsplash.com/photo-1552321001-83c99feec0b9?q=80&w=1365&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')"></div>
+          <div style = "padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style = "font-weight:700">Blend Buổi Sáng</div>
+              <div class = "muted">250g - Xay mịn</div>
+            </div>
+            <div class = "price">₫105,000</div>
+          </div>
+          <div style = "display:flex;gap:8px;margin-top:10px">
+            <button class = "btn btn-primary btn-add" data-name = "Blend Buổi Sáng" data-price = "105000" data-img = "https://images.unsplash.com/photo-1552321001-83c99feec0b9?q=80&w=1365&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D">Thêm</button>
+            <button class = "btn" onclick = "showDetail('Blend Buổi Sáng','Phù hợp pha phin & pha máy')">Chi tiết</button>
+          </div>
+        </div>
+      </div>
+
+      <div class = "card">
+        <div style = "display:flex;flex-direction:column">
+          <div class = "product-img" style = "background-image:url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=400&q=60')"></div>
+          <div style = "padding-top:10px;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style = "font-weight:700">Gói Quà - 3 loại</div>
+              <div class = "muted">Gift Set</div>
+            </div>
+            <div class = "price">₫250,000</div>
+          </div>
+          <div style = "display:flex;gap:8px;margin-top:10px">
+            <button class = "btn btn-primary btn-add" data-name="Gói Quà - 3 loại" data-price="250000" data-img="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=400&q=60">Thêm</button>
+            <button class = "btn" onclick="showDetail('Gói Quà - 3 loại','Ý tưởng quà tặng cho bạn bè, hộp đẹp')">Chi tiết</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id = "cart" class = "cart-panel" aria-hidden = "true">
+      <div style = "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style = "font-weight:700">Giỏ hàng của bạn</div>
+        <button id = "close-cart-btn" style="border:0;background:transparent;font-size:18px;cursor:pointer">✕</button>
+      </div>
+      <div id = "cart-items"></div>
+      <div class = "cart-total">
+        <div>Tổng</div>
+        <div id = "cart-total">₫0</div>
+      </div>
+      <div style = "display:flex;gap:8px;margin-top:12px">
+        <button class = "btn btn-primary" style="flex:1" id="checkout-btn">Thanh toán</button>
+        <button class = "btn" style="flex:1" id="clear-cart">Xóa</button>
+      </div>
+    </div>
+
+    <section id="about" class="card" style="max-width:900px;margin:40px auto;padding:24px;display:none">
+      <h2>Về chúng tôi</h2>
+      <p>Soon Nè là thương hiệu cà phê thủ công, tập trung vào chất lượng và trải nghiệm người dùng. Chúng tôi chọn lọc hạt cà phê từ các nông trại bền vững và rang theo từng mẻ nhỏ.</p>
+    </section>
+
+    <section id = "contact" class = "card" style = "max-width:900px;margin:40px auto;padding:24px;display:none">
+      <h2>Liên hệ</h2>
+      <p>Email: Soon24022005@gmail.com<br/>SĐT: 0911 732 223</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class = "footer-inner">
+      <div>
+        <div style = "font-weight:700">Soon Nè</div>
+        <div class = "muted">Địa chỉ: HN / HCM · Giao hàng toàn quốc</div>
+      </div>
+      <div class = "muted">© Soon Nè — Thiết kế sẵn sàng để mở rộng</div>
+    </div>
+  </footer>
+
+  <div id = "modal-about" class = "modal-overlay" aria-hidden = "true">
+    <div class = "modal-content">
+      <button class = "modal-close" data-target = "modal-about" style = "position:absolute;top:10px;right:10px;font-size:20px">✖</button>
+      <h2>Về chúng tôi</h2>
+      <p>Soon Nè là thương hiệu cà phê thủ công với nguyên liệu chọn lọc, quy trình rang tỉ mỉ và cam kết chất lượng.</p>
+    </div>
+  </div>
+
+  <div id = "modal-contact" class = "modal-overlay" aria-hidden = "true">
+    <div class = "modal-content">
+      <button class = "modal-close" data-target = "modal-contact" style = "position:absolute;top:10px;right:10px;font-size:20px">✖</button>
+      <h2>Liên hệ</h2>
+      <p>Email: Soon24022005@gmail.com<br/>SĐT: 0911 732 223</p>
+    </div>
+  </div>
+
+  <div id = "modal-checkout" class = "modal-overlay" aria-hidden = "true">
+    <div class = "modal-content">
+      <button class = "modal-close" data-target = "modal-checkout" style = "position:absolute;top:10px;right:10px;font-size:20px">✖</button>
+      <h2>Xác nhận thanh toán</h2>
+      <p>Cảm ơn quý khác! Thanh toán đã hoàn tất!</p>
+    </div>
+  </div>
+
+  <script>
+    const cart = [];
+    const MODALS = ['modal-about','modal-contact','modal-checkout'];
+    function formatVND(n){ return '₫'+Number(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+    function addToCart(name, price, img){
+      const existing = cart.find(i => i.name === name);
+      if(existing) existing.qty++;
+      else cart.push({ name, price: Number(price), qty: 1, img });
+      renderCart();
+      openCart();
+    }
+
+    function renderCart(){
+      const container = document.getElementById('cart-items');
+      container.innerHTML = '';
+      let total = 0; let count = 0;
+      cart.forEach((it, idx) => {
+        total += it.price * it.qty; count += it.qty;
+        const div = document.createElement('div'); div.className = 'cart-item';
+        div.innerHTML = `\n          <img src="${it.img}" alt="">\n          <div style="flex:1">\n            <div style="font-weight:700">${it.name}</div>\n            <div class="muted">${it.qty} × ${formatVND(it.price)}</div>\n          </div>\n          <div style="display:flex;flex-direction:column;gap:6px">\n            <button class=\"btn\" data-idx=\"${idx}\" data-delta=\"1\">+</button>\n            <button class=\"btn\" data-idx=\"${idx}\" data-delta=\"-1\">-</button>\n          </div>\n        `;
+        container.appendChild(div);
+      });
+      document.getElementById('cart-total').innerText = formatVND(total);
+      document.getElementById('cart-count').innerText = String(count);
+
+      container.querySelectorAll('button[data-idx]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(btn.getAttribute('data-idx'));
+          const delta = Number(btn.getAttribute('data-delta'));
+          changeQty(idx, delta);
+        });
+      });
+    }
+
+    function changeQty(i, delta){
+      if(!cart[i]) return;
+      cart[i].qty += delta;
+      if(cart[i].qty <= 0) cart.splice(i,1);
+      renderCart();
+    }
+
+    function clearCart(){ cart.length = 0; renderCart(); }
+
+    function openCart(){ const el = document.getElementById('cart'); el.style.display = 'block'; el.setAttribute('aria-hidden','false'); }
+    function closeCart(){ const el = document.getElementById('cart'); el.style.display = 'none'; el.setAttribute('aria-hidden','true'); }
+
+    function showModal(id){ const m = document.getElementById(id); if(!m) return; m.style.display = 'flex'; m.setAttribute('aria-hidden','false'); }
+    function hideModal(id){ const m = document.getElementById(id); if(!m) return; m.style.display = 'none'; m.setAttribute('aria-hidden','true'); }
+
+    document.addEventListener('click', function(e){
+      if(e.target && e.target.id === 'close-cart-btn') closeCart();
+
+      if(e.target && e.target.classList && e.target.classList.contains('modal-close')){
+        const tgt = e.target.getAttribute('data-target'); if(tgt) hideModal(tgt);
+      }
+
+      MODALS.forEach(id => {
+        const m = document.getElementById(id);
+        if(!m) return;
+        if(m.style.display !== 'none' && e.target === m) hideModal(id);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape') MODALS.forEach(id => hideModal(id));
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.btn-add').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = btn.getAttribute('data-name');
+          const price = Number(btn.getAttribute('data-price')) || 0;
+          const img = btn.getAttribute('data-img') || '';
+          addToCart(name, price, img);
+        });
+      });
+
+      document.getElementById('buy-now').addEventListener('click', () => document.getElementById('products').scrollIntoView({behavior:'smooth'}));
+
+      document.getElementById('sample-pack').addEventListener('click', () => addToCart('Gói thử 3 loại', 250000, 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=400&q=60'));
+
+      document.getElementById('open-cart').addEventListener('click', () => { const panel = document.getElementById('cart'); if(panel.style.display==='block') closeCart(); else openCart(); });
+
+      document.getElementById('close-cart-btn').addEventListener('click', closeCart);
+
+      document.getElementById('clear-cart').addEventListener('click', clearCart);
+
+      document.getElementById('checkout-btn').addEventListener('click', () => {
+        if(cart.length === 0){ alert('Giỏ hàng trống'); return; }
+        showModal('modal-checkout');
+      });
+
+      document.getElementById('link-about').addEventListener('click', (e)=>{ e.preventDefault(); showModal('modal-about'); });
+      document.getElementById('link-contact').addEventListener('click', (e)=>{ e.preventDefault(); showModal('modal-contact'); });
+
+      renderCart();
+    });
+
+    function showDetail(title, msg){
+  const m = document.getElementById('modal-detail');
+  m.querySelector('h2').innerText = title;
+  m.querySelector('p').innerText = msg;
+  showModal('modal-detail');
+}
+
+  </script>
+  <div id = "modal-detail" class = "modal-overlay" aria-hidden = "true">
+    <div class = "modal-content">
+      <button class = "modal-close" data-target = "modal-detail" style = "position:absolute;top:10px;right:10px;font-size:20px">✖</button>
+      <h2></h2>
+      <p></p>
+    </div>
+  </div>
+
+</body>
+</html>
